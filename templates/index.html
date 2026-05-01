@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Система управления теплицей</title>
+
+    <script src="http://code.jquery.com/jquery-3.3.1.js"></script>
+    <script src="https://unpkg.com/chart.js@3.5.0/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    
+    <link rel="stylesheet" href="../static/css/text_box.css">
+
+    <script src="../static/js/sensors_upd.js"></script>
+    <script src="../static/js/graph_upd.js"></script>
+    <script src="../static/js/send_data.js"></script>
+    <script src="../static/js/switch_mode.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>Система управления теплицей</h1>
+    </div>
+
+    <div class="dashboard">
+        <!-- Блок датчиков -->
+        <div class="panel sensor-panel">
+            <h2 class="panel-title">Показания датчиков</h2>
+            
+            <div class="control-group">
+                <label for="heat-sensor">Датчик тепла (°C)</label>
+                <input type="text" class="sensor-value" id="heat-sensor">
+            </div>
+            
+            <div class="control-group">
+                <label for="co2-sensor">Датчик CO₂ (ppm)</label>
+                <input type="text" class="sensor-value" id="co2-sensor">
+            </div>
+            
+            <div class="control-group">
+                <label for="humidity-sensor">Датчик влажности (%)</label>
+                <input type="text" class="sensor-value" id="humidity-sensor">
+            </div>
+        </div>
+
+        <!-- Блок управления -->
+        <div class="panel control-panel">
+            <h2 class="panel-title">Управление системами</h2>
+            
+            <div class="control-group">
+                <label for="lights-control">Лампы</label>
+                <div class="control-row">
+                    <input type="text" id="lights-control" placeholder="вкл/выкл или % яркости">
+                    <button onclick="send_data()">Применить</button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="watering-control">Полив</label>
+                <div class="control-row">
+                    <input type="text" id="watering-control" placeholder="авто/ручной">
+                    <button onclick="send_data()">Применить</button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="windows-control">Окна</label>
+                <div class="control-row">
+                    <input type="text" id="windows-control" placeholder="открыто/закрыто/угол окон">
+                    <button onclick="send_data()">Применить</button>
+                </div>
+            </div>
+
+            <!-- Новая кнопка переключения режима -->
+            <div class="control-group">
+                <label>Режим управления</label>
+                <button id="mode-toggle" onclick="toggleMode()">Ручной режим</button>
+            </div>
+        </div>
+
+        <!-- Блок состояния систем -->
+        <div class="panel status-panel">
+            <h2 class="panel-title">Состояние систем</h2>
+            
+            <div class="control-group">
+                <label for="lights-status">Лампы</label>
+                <input type="text" class="sensor-value" id="lights-status">
+            </div>
+            
+            <div class="control-group">
+                <label for="watering-status">Полив</label>
+                <input type="text" class="sensor-value" id="watering-status">
+            </div>
+            
+            <div class="control-group">
+                <label for="windows-status">Окна</label>
+                <input type="text" class="sensor-value" id="windows-status">
+            </div>
+        </div>
+
+        <div class="panel stats-panel">
+            <h2 class="panel-title">Статистика датчиков</h2>
+            
+            <div class="control-group">
+                <label>Температура (°C)</label>
+                <div class="stats-values">
+                    <div class="stat-item">
+                        <label class="stat-label">Средняя:</label>
+                        <input type="text" class="stat-value" id="avg-temp" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Макс:</label>
+                        <input type="text" class="stat-value" id="max-temp" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Мин:</label>
+                        <input type="text" class="stat-value" id="min-temp" readonly>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>Влажность (%)</label>
+                <div class="stats-values">
+                    <div class="stat-item">
+                        <label class="stat-label">Средняя:</label>
+                        <input type="text" class="stat-value" id="avg-humidity" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Макс:</label>
+                        <input type="text" class="stat-value" id="max-humidity" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Мин:</label>
+                        <input type="text" class="stat-value" id="min-humidity" readonly>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>CO₂ (ppm)</label>
+                <div class="stats-values">
+                    <div class="stat-item">
+                        <label class="stat-label">Средняя:</label>
+                        <input type="text" class="stat-value" id="avg-co2" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Макс:</label>
+                        <input type="text" class="stat-value" id="max-co2" readonly>
+                    </div>
+                    <div class="stat-item">
+                        <label class="stat-label">Мин:</label>
+                        <input type="text" class="stat-value" id="min-co2" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Новый блок с графиками -->
+        <div class="panel charts-panel">
+            <h2 class="panel-title">Графики показаний</h2>
+            
+            <div class="chart-container">
+                <canvas id="temp-chart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="co2-chart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="humidity-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Функция для переключения режима
+        function toggleMode() {
+            const button = document.getElementById('mode-toggle');
+            if (button.textContent === 'Ручной режим') {
+                button.textContent = 'Авто';
+            } else {
+                button.textContent = 'Ручной режим';
+            }
+            switch_mode();
+        }
+    </script>
+</body>
+</html>
